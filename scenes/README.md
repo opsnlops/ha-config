@@ -61,7 +61,7 @@ A reload must never start music.
 | `family_clock_scene_controls`, `family_clock_display_recovery` | Low Key dims Clocky, Movie Time hides it, Normal Evening, Good Morning and Lazy Afternoon brighten it. Restore the display after eight hours off. |
 | `house_movie_time_announcement` | Wait five seconds before the family room announcement. |
 | `house_wled_scene_candles` | Low Key and Bedtime select each WLED's named candle preset. Normal Evening, Good Morning, Lazy Afternoon, Movie Time, Away from Home and Goodnight fade them off over ten seconds. |
-| `bathroom_vanity_low_key` | Start the six vanity candles at 50 after 15 seconds. This delay is independent of the bedroom lanterns. |
+| `bathroom_vanity_low_key` | After 15 seconds, start candle mode with the bedroom lanterns’ orange XY `[0.64, 0.345]`. Wait up to five seconds for all six bulbs to report the effect and color, then set brightness 50 separately. The bulbs reported 49. Sending brightness with the effect left them at 68. |
 | `outside_scene_schedule` | Run At Sunset 20 minutes before sunset, Sleepy Time at 22:30 and At Sunrise 20 minutes after sunrise. Keep the original phone notifications. |
 | `outside_scene_fireplace` | At Sunset starts the maple effect after 15 seconds. Sleepy Time starts four effects after five seconds, then restores both patios to 38, the front door to 43 and maple to 100. Keep those levels aligned with the YAML. |
 | `outside_motion_scene_boost` | Control the seven lights in `scene.carport_motion` during the dim period. See below. |
