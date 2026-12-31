@@ -43,7 +43,8 @@ Dimmable targets fade over two seconds, except for the 20-second Low Key fade.
 | 26 | [Work at Home](../scenes/work_at_home.yaml) | 0 | 7 | 11 | 4 |
 
 IDs 1–9 are for local scenes. Check capacity before adding any new IDs.
-The [bedroom double-taps](z2m-a/README.md) use group 1, scenes 1 and 2. Indoor
+The [bedroom](z2m-a/README.md) and [family room](z2m-west/README.md) use
+group 1, scenes 1 and 2 on separate bridges for double-taps. Indoor
 scenes use **group 40** (`house_scenes`). At Sunrise, At Sunset and Sleepy
 Time use **group 2** (`outside_lights`) on West, shared with the outdoor
 wall switch. Preserve that binding. The group number
