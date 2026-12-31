@@ -130,6 +130,8 @@ entities:
     state: "on"
     color_temp: 383
 
+  light.family_room_fairy_lights:
+    state: "off"
   light.family_room_window_table_lights:
     state: "off"
 

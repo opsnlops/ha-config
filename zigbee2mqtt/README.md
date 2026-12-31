@@ -30,7 +30,7 @@ and update the matching HA script. Zigbee switches always use zero transition.
 | 10 | [Normal Evening](../scenes/normal_evening.yaml) | 9 | 28 | 24 | 18 |
 | 11 | [Low Key](../scenes/low_key.yaml) | 9 | 28 | 24 | 18 |
 | 12 | [Good Morning](../scenes/good_morning.yaml) | 8 | 23 | 24 | 11 |
-| 13 | [Lazy Afternoon](../scenes/lazy_afternoon.yaml) | 8 | 6 | 24 | 7 |
+| 13 | [Lazy Afternoon](../scenes/lazy_afternoon.yaml) | 8 | 6 | 24 | 8 |
 | 14 | [At Sunrise](../scenes/at_sunrise.yaml) | 0 | 0 | 13 | 1 |
 | 15 | [At Sunset](../scenes/at_sunset.yaml) | 0 | 0 | 13 | 1 |
 | 16 | [Away from Home](../scenes/away_from_home.yaml) | 9 | 28 | 24 | 29 |
@@ -99,20 +99,27 @@ python=esphome/venv/bin/python
 ```
 
 Choose one scope. Room names are `bedroom`, `family_room`, `kitchen`,
-`bunnys_bathroom`, `vanity`, `guest_room`, `office`, `workshop` and `outside`.
+`bunnys_bathroom`, `vanity`, `guest_room`, `office`, `workshop`, `outside`,
+`laundry_room`, `hallway`, `hallway_bathroom` and `half_bathroom`.
 Repeat `--light` for exact Zigbee2MQTT names or HA entity IDs. The entity
 `light.family_room_floor_lamp` selects both bulbs. Use `--all-lights` for all
-managed Zigbee lights in that scene. Omitted lights keep their current state.
+managed preview lights in that scene. Omitted lights keep their current state.
 
 By default this prints the individual commands offline. `--check` also
-checks the live inventory. `--live` checks it first and sends non-retained
-MQTT commands through HA using the [inspector's connection](#scene-inspector).
-Power, brightness, color and fade use the compiler's translation. Lights
+checks the live inventory. `--live` checks it first and uses the
+[inspector's connection](#scene-inspector) to send non-retained MQTT
+commands for Zigbee lights and individual HA light calls for entities
+in `HA_LIGHTS`. These include the Z-Wave scene lights, the ESPHome window
+table lights and WLED on the workbench, workshop shelves and laundry cabinet.
+HA values keep their native brightness and color units, including RGBW and
+explicit Solid settings. Zigbee lights use the compiler's translation. Lights
 can start a little apart and stay at the preview settings until changed.
-The publish count confirms HA accepted the requests. Check the room for
+The command count confirms HA accepted the requests. Check the room for
 actual appearance. A partial send can leave some lights unchanged.
 
-Preview skips plugs, HA-only lights, scripts, music and candle automations.
+Preview skips plugs, unlisted HA lights, fan indicators, thermostat
+backlights, scripts, music and candle automations. Check room and device
+identity in HA before adding a light to the list.
 It never programs or recalls scene slots. No HA reload or deployment report
 is needed. For synchronized playback and follow-up effects, deploy and
 activate the scene separately.

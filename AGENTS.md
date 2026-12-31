@@ -12,7 +12,7 @@ Distinguish these requests by what April wants to happen in the house.
 | Request | What to do |
 | --- | --- |
 | Compile, dry run or show the plan | Generate and review the plan for the requested scenes. Make any requested source edits and reconcile their HA scripts. Leave the house unchanged. |
-| Preview a scene in a room or on a bulb, or preview again during a tuning session | Use [live preview](#live-preview). Apply the current YAML to just those Zigbee lights. |
+| Preview a scene in a room or on a bulb, or preview again during a tuning session | Use [live preview](#live-preview). Apply the current YAML to the selected Zigbee lights and approved HA lights. |
 | Program, deploy or make a change live | Compile, reconcile with live devices, program and verify the affected entries, then deploy the corresponding HA changes. Follow [Provision and verify](zigbee2mqtt/README.md#provision-and-verify). |
 | Activate or test in the house | Invoke the matching `script.<slug>_scene` when requested. This can start music, fans, plugs and effects. A device readback can verify storage without activating anything. |
 
@@ -38,6 +38,8 @@ when requested. See [room and bulb selectors](zigbee2mqtt/README.md#live-preview
 If the scene or target is unclear, clarify it before sending. Use
 `--all-lights` only for an explicit whole-scene preview. Report how many
 lights were sent commands and any failures. Let April judge the result.
+The preview tool includes the Z-Wave lights, WLED and the ESPHome family-room
+window table lights listed in `HA_LIGHTS`. Keep other HA actions out of previews.
 
 Leave stored scenes, scripts and files alone. No recall, reload, music,
 effect automation, automatic restore or deployment report during preview.

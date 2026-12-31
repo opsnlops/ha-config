@@ -216,6 +216,7 @@ lazy_afternoon_scene:
             entities:
               light.family_room_floor_fan_blue_led: {state: "on"}
               light.family_room_thermostat_lcd_display_backlight: {state: "on", brightness: 255}
+              light.family_room_fairy_lights: {state: "off"}
               light.family_room_window_table_lights: {state: "off"}
               light.mudroom_door_light: {state: "on", brightness: 254}
               switch.bunnys_bathroom_fan: {state: "off"}

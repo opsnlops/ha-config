@@ -46,7 +46,7 @@ because a native scene only captured a still frame on the test bulb.
 To try a look before deploying, save your YAML and ask “Preview Low Key in
 the family room.” Save each edit and say “Preview again.” For quicker
 feedback, ask for an instant preview. [Live preview](../zigbee2mqtt/README.md#live-preview)
-changes the selected Zigbee lights until the next lighting command. When
+changes the selected Zigbee and approved HA lights until the next lighting command. When
 ready, ask the agent to deploy the scene.
 
 1. Edit the source YAML here. From the repo root, run
