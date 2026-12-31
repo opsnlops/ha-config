@@ -39,10 +39,12 @@ views:
         alignment: center
       - type: entities
         entities:
-          - entity: scene.making_time
+          - entity: script.making_time_scene
             icon: mdi:palette
-          - entity: scene.normal_evening
-          - entity: scene.low_key
+          - entity: script.normal_evening_scene
+            icon: mdi:palette
+          - entity: script.low_key_scene
+            icon: mdi:palette
           - entity: light.printer_table_lamp
         state_color: true
       - type: horizontal-stack

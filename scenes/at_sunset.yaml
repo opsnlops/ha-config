@@ -1,3 +1,4 @@
+# Zigbee scene ID 15 for outside_lights on each bridge
 # There's a group called "Safety Lights" that are ones that don't get turned
 # off when leaving the house. Things in here might need to be included in
 # it.

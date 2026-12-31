@@ -4,6 +4,8 @@ substitutions:
 
 esphome:
   name: ${devicename}
+  includes:
+    - <esp_heap_caps.h>
   project:
     name: tubezb.cc2652-poe
     version: "2026.02.23"
@@ -39,8 +41,30 @@ packages:
   mqtt: !include common/mqtt.yaml
 
 external_components:
-  - source: github://tube0013/esphome-components
+  # Keep the existing CC2652 flasher and stream server during Ethernet testing.
+  - source: github://tube0013/esphome-components@0e35b4afe1ad12b17418626d3bd75b7bcad52de6
     components: [cc2652_flasher, stream_server]
+  - source:
+      type: local
+      path: components
+    components: [lan87xx_trace]
+
+lan87xx_trace:
+
+# Match the TubesZB 2022 PoE manifest's send buffer for ZNP bursts.
+network:
+  tcp_send_buffer: 16kB
+
+# Keep evidence locally while the API and MQTT connections are down.
+globals:
+  - id: ethernet_disconnect_count
+    type: uint32_t
+    restore_value: true
+    initial_value: '0'
+  - id: last_disconnect_heap
+    type: uint32_t
+    restore_value: true
+    initial_value: '0'
 
 # The IoT network has no internet access, so do NOT add dns1 to manual_ip.
 # DNS resolution will succeed but HTTPS connections (e.g. manifest fetches)
@@ -58,9 +82,17 @@ ethernet:
     static_ip: 10.9.1.75
     gateway: 10.9.1.1
     subnet: 255.255.255.0
+  on_disconnect:
+    then:
+      - lambda: |-
+          ++id(ethernet_disconnect_count);
+          id(last_disconnect_heap) = heap_caps_get_free_size(MALLOC_CAP_INTERNAL);
 
 logger:
   level: DEBUG
+
+debug:
+  update_interval: 30s
 
 web_server:
   port: 80
@@ -108,6 +140,34 @@ uart:
 stream_server:
   uart_id: uart_bus
   port: 6638
+
+sensor:
+  - platform: template
+    name: "${human_devicename} Ethernet Disconnects"
+    entity_category: diagnostic
+    state_class: total_increasing
+    accuracy_decimals: 0
+    update_interval: 30s
+    lambda: return id(ethernet_disconnect_count);
+  - platform: template
+    name: "${human_devicename} Free Heap at Last Ethernet Disconnect"
+    entity_category: diagnostic
+    unit_of_measurement: B
+    accuracy_decimals: 0
+    update_interval: 30s
+    lambda: |-
+      if (id(ethernet_disconnect_count) == 0) return {};
+      return id(last_disconnect_heap);
+  - platform: stream_server
+    disconnects:
+      name: "${human_devicename} Serial Disconnects Since Boot"
+  - platform: debug
+    free:
+      name: "${human_devicename} Free Heap"
+    min_free:
+      name: "${human_devicename} Minimum Free Heap Since Boot"
+    block:
+      name: "${human_devicename} Largest Free Heap Block"
 
 binary_sensor:
   - platform: stream_server
@@ -187,6 +247,21 @@ button:
       - script.execute: fw_update_mode
 
 text_sensor:
+  - platform: template
+    name: "${human_devicename} PHY Status"
+    entity_category: diagnostic
+    update_interval: 30s
+    lambda: return lan87xx_trace::status();
+  - platform: template
+    name: "${human_devicename} PHY Last Drop"
+    entity_category: diagnostic
+    update_interval: 10s
+    lambda: return lan87xx_trace::last_drop();
+  - platform: template
+    name: "${human_devicename} PHY Recovery"
+    entity_category: diagnostic
+    update_interval: 10s
+    lambda: return lan87xx_trace::recovery();
   - platform: template
     name: "${human_devicename} Zigbee FW Version"
     id: zb_fw_version

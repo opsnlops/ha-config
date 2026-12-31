@@ -1,3 +1,4 @@
+# Zigbee scene ID 10 for house_scenes on each bridge
 name: Normal Evening
 entities:
   light.kitchen_cooktop_north:

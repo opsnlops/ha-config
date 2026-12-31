@@ -5,10 +5,56 @@
 away_from_home_scene:
   alias: "Away from Home"
   sequence:
-    - service: scene.turn_on
-      entity_id: scene.away_from_home
-      data:
-        transition: 30
+    # Derived from scenes/away_from_home.yaml. Keep native targets out of scene.apply.
+    - parallel:
+        - action: mqtt.publish
+          data:
+            topic: z2m-a/house_scenes/set
+            payload: '{"scene_recall": 16}'
+            retain: false
+        - action: mqtt.publish
+          data:
+            topic: z2m-c/house_scenes/set
+            payload: '{"scene_recall": 16}'
+            retain: false
+        - action: mqtt.publish
+          data:
+            topic: z2m-west/house_scenes/set
+            payload: '{"scene_recall": 16}'
+            retain: false
+        - action: scene.apply
+          data:
+            transition: 2
+            entities:
+              light.hallway_bathroom_mirror_light: {state: "off"}
+              light.family_room_fairy_lights: {state: "off"}
+              light.family_room_window_table_lights: {state: "off"}
+              light.family_room_floor_fan_blue_led: {state: "off"}
+              light.family_room_thermostat_lcd_display_backlight: {state: "off"}
+              switch.office_heater: {state: "off"}
+              switch.gray_fan: {state: "off"}
+              light.bedroom_fan_blue_led: {state: "off"}
+              fan.guest_room_fan: {state: "off"}
+              light.workshop_light_strip: {state: "off"}
+              light.sewing_table_light: {state: "off"}
+              light.workbench: {state: "off"}
+              light.workshop_shelf_lights: {state: "off"}
+              light.half_bathroom_ceiling_light: {state: "off"}
+              light.half_bathroom_vanity_light: {state: "off"}
+              switch.half_bathroom_ceiling_fan: {state: "off"}
+              light.bunny_s_bathroom_shower_niche_light: {state: "off"}
+              light.hallway_light: {state: "off"}
+              light.entryway_lights: {state: "off"}
+              light.laundry_room_light: {state: "off"}
+              fan.bedroom_fan: {state: "off"}
+              fan.family_room_ceiling_fan: {state: "off"}
+              fan.family_room_floor_fan: {state: "off"}
+              fan.office_floor_fan: {state: "off"}
+              fan.workshop_fan: {state: "off"}
+              climate.family_room_heat: {state: "off"}
+              light.mudroom_door_light: {state: "off", brightness: 254}
+              switch.mango_motor_power_switch_mango_motor_power_switch_relay: {state: "off"}
+              switch.beakys_power_switch: {state: "off"}
 
 bedtime_scene:
   alias: "Bedtime"
@@ -25,70 +71,292 @@ blue_fire_scene:
 cooking_time_scene:
   alias: "Cooking Time"
   sequence:
-    - service: scene.turn_on
-      entity_id: scene.cooking_time
-      data:
-        transition: 3
+    # Derived from scenes/cooking_time.yaml. Keep native targets out of scene.apply.
+    - parallel:
+        - action: mqtt.publish
+          data:
+            topic: z2m-west/house_scenes/set
+            payload: '{"scene_recall": 18}'
+            retain: false
+        - action: scene.apply
+          data:
+            transition: 2
+            entities:
+              light.laundry_room_cabinet: {brightness: 254, state: "on", effect: "Solid", xy_color: [0.455,0.3857]}
 
 good_morning_scene:
   alias: "Good Morning"
   sequence:
-    - service: scene.turn_on
-      entity_id: scene.good_morning
-      data:
-        transition: 30
+    # Derived from scenes/good_morning.yaml. Keep native targets out of scene.apply.
+    - parallel:
+        - action: mqtt.publish
+          data:
+            topic: z2m-a/house_scenes/set
+            payload: '{"scene_recall": 12}'
+            retain: false
+        - action: mqtt.publish
+          data:
+            topic: z2m-c/house_scenes/set
+            payload: '{"scene_recall": 12}'
+            retain: false
+        - action: mqtt.publish
+          data:
+            topic: z2m-west/house_scenes/set
+            payload: '{"scene_recall": 12}'
+            retain: false
+        - action: scene.apply
+          data:
+            transition: 2
+            entities:
+              light.bedroom_fan_blue_led: {state: "on"}
+              light.family_room_fairy_lights: {state: "off"}
+              light.family_room_window_table_lights: {state: "off"}
+              light.family_room_floor_fan_blue_led: {state: "on"}
+              light.family_room_thermostat_lcd_display_backlight: {state: "on", brightness: 255}
+              light.hallway_bathroom_mirror_light: {state: "on", brightness: 254}
+              light.laundry_room_cabinet: {brightness: 254, state: "on", effect: "Solid", xy_color: [0.3157,0.3291]}
+              light.bunny_s_bathroom_shower_niche_light: {state: "on", brightness: 255}
+              light.sewing_table_light: {state: "on", brightness: 166, rgbw_color: [254,255,250,255]}
+              light.workbench: {state: "on", brightness: 166, rgbw_color: [254,255,250,255]}
+              light.workshop_shelf_lights: {state: "on", brightness: 166, rgbw_color: [254,255,250,255]}
 
 goodnight_scene:
   alias: "Goodnight"
   sequence:
-    - service: scene.turn_on
-      entity_id: scene.goodnight
-      data:
-        transition: 60
+    # Derived from scenes/goodnight.yaml. Keep native targets out of scene.apply.
+    - parallel:
+        - action: mqtt.publish
+          data:
+            topic: z2m-a/house_scenes/set
+            payload: '{"scene_recall": 19}'
+            retain: false
+        - action: mqtt.publish
+          data:
+            topic: z2m-c/house_scenes/set
+            payload: '{"scene_recall": 19}'
+            retain: false
+        - action: mqtt.publish
+          data:
+            topic: z2m-west/house_scenes/set
+            payload: '{"scene_recall": 19}'
+            retain: false
+        - action: scene.apply
+          data:
+            transition: 2
+            entities:
+              light.hallway_bathroom_mirror_light: {state: "off"}
+              light.bedroom_fan_blue_led: {state: "off"}
+              light.family_room_fairy_lights: {state: "off"}
+              light.family_room_window_table_lights: {state: "off"}
+              fan.family_room_ceiling_fan: {state: "off"}
+              fan.family_room_floor_fan: {state: "off"}
+              light.family_room_floor_fan_blue_led: {state: "off"}
+              light.family_room_thermostat_lcd_display_backlight: {state: "off"}
+              fan.office_floor_fan: {state: "off"}
+              switch.office_heater: {state: "off"}
+              switch.gray_fan: {state: "off"}
+              fan.guest_room_fan: {state: "off"}
+              light.workshop_light_strip: {state: "off"}
+              light.sewing_table_light: {state: "off"}
+              light.workbench: {state: "off"}
+              light.workshop_shelf_lights: {state: "off"}
+              light.half_bathroom_ceiling_light: {state: "off"}
+              light.half_bathroom_vanity_light: {state: "off"}
+              switch.half_bathroom_ceiling_fan: {state: "off"}
+              light.bunny_s_bathroom_shower_niche_light: {state: "off"}
+              light.hallway_light: {state: "off"}
+              light.entryway_lights: {state: "off"}
+              climate.family_room_heat: {state: "off"}
+              light.laundry_room_light: {state: "off"}
+              light.laundry_room_cabinet: {state: "off"}
+              light.mudroom_door_light: {state: "off"}
+              switch.bunnys_bathroom_fan: {state: "off"}
+              switch.mango_motor_power_switch_mango_motor_power_switch_relay: {state: "off"}
+              switch.beakys_power_switch: {state: "off"}
 
 kitchen_cleanup_scene:
   alias: "Kitchen Cleanup"
   sequence:
-    - service: scene.turn_on
-      entity_id: scene.kitchen_cleanup
-      data:
-        transition: 2.5
+    # Derived from scenes/kitchen_cleanup.yaml. Keep native targets out of scene.apply.
+    - parallel:
+        - action: mqtt.publish
+          data:
+            topic: z2m-west/house_scenes/set
+            payload: '{"scene_recall": 20}'
+            retain: false
+        - action: scene.apply
+          data:
+            transition: 2
+            entities:
+              light.mudroom_door_light: {state: "on", brightness: 120}
 
 lazy_afternoon_scene:
   alias: "Lazy Afternoon"
   sequence:
-    - service: scene.turn_on
-      entity_id: scene.lazy_afternoon
+    # Derived from scenes/lazy_afternoon.yaml. Keep native targets out of scene.apply.
+    - parallel:
+        - action: mqtt.publish
+          data:
+            topic: z2m-a/house_scenes/set
+            payload: '{"scene_recall": 13}'
+            retain: false
+        - action: mqtt.publish
+          data:
+            topic: z2m-c/house_scenes/set
+            payload: '{"scene_recall": 13}'
+            retain: false
+        - action: mqtt.publish
+          data:
+            topic: z2m-west/house_scenes/set
+            payload: '{"scene_recall": 13}'
+            retain: false
+        - action: scene.apply
+          data:
+            transition: 2
+            entities:
+              light.family_room_floor_fan_blue_led: {state: "on"}
+              light.family_room_thermostat_lcd_display_backlight: {state: "on", brightness: 255}
+              light.family_room_window_table_lights: {state: "off"}
+              light.mudroom_door_light: {state: "on", brightness: 254}
+              switch.bunnys_bathroom_fan: {state: "off"}
+              switch.mango_motor_power_switch_mango_motor_power_switch_relay: {state: "on"}
+              switch.beakys_power_switch: {state: "on"}
 
 low_key_scene:
   alias: "Low Key"
   sequence:
-    - service: scene.turn_on
-      entity_id: scene.low_key
-      data:
-        transition: 20
+    # Derived from scenes/low_key.yaml. Keep native targets out of scene.apply.
+    - parallel:
+        - action: mqtt.publish
+          data:
+            topic: z2m-a/house_scenes/set
+            payload: '{"scene_recall": 11}'
+            retain: false
+        - action: mqtt.publish
+          data:
+            topic: z2m-c/house_scenes/set
+            payload: '{"scene_recall": 11}'
+            retain: false
+        - action: mqtt.publish
+          data:
+            topic: z2m-west/house_scenes/set
+            payload: '{"scene_recall": 11}'
+            retain: false
+        - action: scene.apply
+          data:
+            transition: 20
+            entities:
+              light.family_room_fairy_lights: {state: "on", brightness: 21}
+              light.family_room_window_table_lights: {state: "on", brightness: 21}
+              light.family_room_floor_fan_blue_led: {state: "off"}
+              light.family_room_thermostat_lcd_display_backlight: {brightness: 100, state: "on"}
+              light.bedroom_fan_blue_led: {state: "on"}
+              light.workshop_light_strip: {state: "on", brightness: 60, color_mode: "hs", hs_color: [255.059,100]}
+              light.sewing_table_light: {state: "on", brightness: 255, rgbw_color: [0,3,60,0]}
+              light.workbench: {state: "on", brightness: 255, rgbw_color: [0,3,60,0]}
+              light.workshop_shelf_lights: {state: "on", brightness: 255, rgbw_color: [0,3,60,0]}
+              light.hallway_bathroom_mirror_light: {state: "on", brightness: 28}
+              light.bunny_s_bathroom_shower_niche_light: {state: "off"}
+              light.hallway_light: {state: "on", brightness: 75}
+              light.entryway_lights: {state: "on", brightness: 50}
+              light.laundry_room_light: {state: "off"}
+              light.laundry_room_cabinet: {brightness: 12, state: "on", effect: "Solid", xy_color: [0.5435,0.3978]}
+              light.mudroom_door_light: {state: "on", brightness: 40}
+              switch.mango_motor_power_switch_mango_motor_power_switch_relay: {state: "off"}
+              switch.beakys_power_switch: {state: "off"}
 
 making_time_scene:
   alias: "Making Time"
   sequence:
-    - service: scene.turn_on
-      entity_id: scene.making_time
+    # Derived from scenes/making_time.yaml. Keep native targets out of scene.apply.
+    - parallel:
+        - action: mqtt.publish
+          data:
+            topic: z2m-c/house_scenes/set
+            payload: '{"scene_recall": 21}'
+            retain: false
+        - action: scene.apply
+          data:
+            transition: 2
+            entities:
+              light.workshop_light_strip: {brightness: 255, state: "on", color_mode: "color_temp", color_temp_kelvin: 2702}
+              light.sewing_table_light: {state: "on", brightness: 255, rgbw_color: [255,124,127,255]}
+              light.workbench: {state: "on", brightness: 255, rgbw_color: [255,68,0,255]}
+              light.workshop_shelf_lights: {state: "on", brightness: 255, rgbw_color: [255,68,0,255]}
 
 movie_time_scene:
   alias: "Movie Time"
   sequence:
-    - service: scene.turn_on
-      entity_id: scene.movie_time
-      data:
-        transition: 7
+    # Derived from scenes/movie_time.yaml. Keep native targets out of scene.apply.
+    - parallel:
+        - action: mqtt.publish
+          data:
+            topic: z2m-a/house_scenes/set
+            payload: '{"scene_recall": 22}'
+            retain: false
+        - action: mqtt.publish
+          data:
+            topic: z2m-c/house_scenes/set
+            payload: '{"scene_recall": 22}'
+            retain: false
+        - action: mqtt.publish
+          data:
+            topic: z2m-west/house_scenes/set
+            payload: '{"scene_recall": 22}'
+            retain: false
+        - action: scene.apply
+          data:
+            transition: 2
+            entities:
+              light.family_room_fairy_lights: {state: "off"}
+              light.family_room_window_table_lights: {state: "off"}
+              light.family_room_floor_fan_blue_led: {state: "off"}
+              light.half_bathroom_ceiling_light: {state: "off"}
+              light.half_bathroom_vanity_light: {state: "off"}
+              switch.half_bathroom_ceiling_fan: {state: "off"}
 
 normal_evening_scene:
   alias: "Normal Evening"
   sequence:
-    - service: scene.turn_on
-      entity_id: scene.normal_evening
-      data:
-        transition: 3
+    # Derived from scenes/normal_evening.yaml. Keep native targets out of scene.apply.
+    - parallel:
+        - action: mqtt.publish
+          data:
+            topic: z2m-a/house_scenes/set
+            payload: '{"scene_recall": 10}'
+            retain: false
+        - action: mqtt.publish
+          data:
+            topic: z2m-c/house_scenes/set
+            payload: '{"scene_recall": 10}'
+            retain: false
+        - action: mqtt.publish
+          data:
+            topic: z2m-west/house_scenes/set
+            payload: '{"scene_recall": 10}'
+            retain: false
+        - action: scene.apply
+          data:
+            transition: 2
+            entities:
+              light.family_room_fairy_lights: {state: "on", brightness: 255}
+              light.family_room_window_table_lights: {state: "on", brightness: 255}
+              light.family_room_floor_fan_blue_led: {state: "on"}
+              light.family_room_thermostat_lcd_display_backlight: {state: "on", brightness: 255}
+              light.bedroom_fan_blue_led: {state: "on"}
+              fan.guest_room_fan: {state: "on", speed: "medium"}
+              light.workshop_light_strip: {state: "on", brightness: 93, color_mode: "hs", hs_color: [263.226,60.784]}
+              light.sewing_table_light: {state: "on", brightness: 255, rgbw_color: [0,3,60,0]}
+              light.workbench: {state: "on", brightness: 255, rgbw_color: [0,3,60,0]}
+              light.workshop_shelf_lights: {state: "on", brightness: 255, rgbw_color: [0,3,60,0]}
+              light.hallway_bathroom_mirror_light: {state: "on", brightness: 111}
+              light.hallway_light: {state: "on", brightness: 240}
+              light.entryway_lights: {state: "on", brightness: 240}
+              light.laundry_room_light: {state: "on", brightness: 93}
+              light.mudroom_door_light: {state: "on", brightness: 254}
+              switch.bunnys_bathroom_fan: {state: "off"}
+              switch.mango_motor_power_switch_mango_motor_power_switch_relay: {state: "on"}
+              switch.beakys_power_switch: {state: "on"}
     - service: script.wled_start_raving
       data:
         wled: light.laundry_room_cabinet
@@ -101,30 +369,167 @@ normal_evening_scene:
 sleepy_time_scene:
   alias: "Sleepy Time"
   sequence:
-    - service: scene.turn_on
-      entity_id: scene.sleepy_time
+    # Derived from scenes/sleepy_time.yaml. Keep native targets out of scene.apply.
+    - parallel:
+        - action: mqtt.publish
+          data:
+            topic: z2m-west/outside_lights/set
+            payload: '{"scene_recall": 24}'
+            retain: false
+        - action: scene.apply
+          data:
+            transition: 2
+            entities:
+              light.garden_shed_lights: {state: "off"}
 
 up_late_scene:
   alias: "Up Late"
   sequence:
-    - service: scene.turn_on
-      entity_id: scene.up_late
+    # Derived from scenes/up_late.yaml. Keep native targets out of scene.apply.
+    - parallel:
+        - action: mqtt.publish
+          data:
+            topic: z2m-a/house_scenes/set
+            payload: '{"scene_recall": 25}'
+            retain: false
+        - action: mqtt.publish
+          data:
+            topic: z2m-c/house_scenes/set
+            payload: '{"scene_recall": 25}'
+            retain: false
+        - action: mqtt.publish
+          data:
+            topic: z2m-west/house_scenes/set
+            payload: '{"scene_recall": 25}'
+            retain: false
+        - action: scene.apply
+          data:
+            transition: 2
+            entities:
+              light.family_room_fairy_lights: {state: "on", brightness: 50}
+              light.family_room_window_table_lights: {state: "on", brightness: 50}
 
 work_at_home_scene:
   alias: "Work at Home"
   sequence:
-    - service: scene.turn_on
-      entity_id: scene.work_at_home
+    # Derived from scenes/work_at_home.yaml. Keep native targets out of scene.apply.
+    - parallel:
+        - action: mqtt.publish
+          data:
+            topic: z2m-c/house_scenes/set
+            payload: '{"scene_recall": 26}'
+            retain: false
+        - action: mqtt.publish
+          data:
+            topic: z2m-west/house_scenes/set
+            payload: '{"scene_recall": 26}'
+            retain: false
+        - action: scene.apply
+          data:
+            transition: 2
+            entities:
+              light.family_room_thermostat_lcd_display_backlight: {state: "on", brightness: 255}
+              switch.bunnys_bathroom_fan: {state: "off"}
+              switch.mango_motor_power_switch_mango_motor_power_switch_relay: {state: "on"}
+              switch.beakys_power_switch: {state: "on"}
 
 shower_time_scene:
   alias: "Shower Time"
   sequence:
-    - service: scene.turn_on
-      entity_id: scene.shower_time
-      data:
-        transition: 4
+    # Derived from scenes/shower_time.yaml. Keep native targets out of scene.apply.
+    - parallel:
+        - action: mqtt.publish
+          data:
+            topic: z2m-a/house_scenes/set
+            payload: '{"scene_recall": 23}'
+            retain: false
+        - action: mqtt.publish
+          data:
+            topic: z2m-c/house_scenes/set
+            payload: '{"scene_recall": 23}'
+            retain: false
+        - action: scene.apply
+          data:
+            transition: 2
+            entities:
+              light.bunny_s_bathroom_shower_niche_light: {state: "on", brightness: 255}
+              switch.bunnys_bathroom_fan: {state: "on"}
 
 ### End HomeKit Automation Scripts
+
+# Additional Detail View scenes
+at_sunrise_scene:
+  alias: "At Sunrise"
+  sequence:
+    # Derived from scenes/at_sunrise.yaml. Keep native targets out of scene.apply.
+    - parallel:
+        - action: mqtt.publish
+          data:
+            topic: z2m-west/outside_lights/set
+            payload: '{"scene_recall": 14}'
+            retain: false
+        - action: scene.apply
+          data:
+            transition: 2
+            entities:
+              light.garden_shed_lights: {state: "off"}
+
+at_sunset_scene:
+  alias: "At Sunset"
+  sequence:
+    # Derived from scenes/at_sunset.yaml. Keep native targets out of scene.apply.
+    - parallel:
+        - action: mqtt.publish
+          data:
+            topic: z2m-west/outside_lights/set
+            payload: '{"scene_recall": 15}'
+            retain: false
+        - action: scene.apply
+          data:
+            transition: 2
+            entities:
+              light.garden_shed_lights: {state: "on"}
+
+clean_all_the_things_scene:
+  alias: "Clean all the Things"
+  sequence:
+    # Derived from scenes/clean_all_the_things.yaml. Keep native targets out of scene.apply.
+    - parallel:
+        - action: mqtt.publish
+          data:
+            topic: z2m-a/house_scenes/set
+            payload: '{"scene_recall": 17}'
+            retain: false
+        - action: mqtt.publish
+          data:
+            topic: z2m-c/house_scenes/set
+            payload: '{"scene_recall": 17}'
+            retain: false
+        - action: mqtt.publish
+          data:
+            topic: z2m-west/house_scenes/set
+            payload: '{"scene_recall": 17}'
+            retain: false
+        - action: scene.apply
+          data:
+            transition: 2
+            entities:
+              light.family_room_fairy_lights: {state: "on", brightness: 255}
+              light.family_room_window_table_lights: {state: "on", brightness: 255}
+              light.family_room_thermostat_lcd_display_backlight: {state: "on", brightness: 255}
+              fan.guest_room_fan: {state: "on", speed: "medium"}
+              light.sewing_table_light: {state: "on", brightness: 255, rgbw_color: [255,124,127,255]}
+              light.workbench: {state: "on", brightness: 255, rgbw_color: [255,68,0,255]}
+              light.workshop_shelf_lights: {state: "on", brightness: 255, rgbw_color: [255,68,0,255]}
+              light.hallway_bathroom_mirror_light: {state: "on", brightness: 254}
+              light.half_bathroom_ceiling_light: {state: "on", brightness: 254}
+              light.half_bathroom_vanity_light: {state: "on", brightness: 254}
+              light.bunny_s_bathroom_shower_niche_light: {state: "on", brightness: 255}
+              light.hallway_light: {state: "on", brightness: 254}
+              light.entryway_lights: {state: "on", brightness: 254}
+              light.laundry_room_light: {state: "on", brightness: 254}
+              light.mudroom_door_light: {state: "on", brightness: 254}
+
 
 wled_start_raving:
   alias: WLED - Start Raving
@@ -140,20 +545,32 @@ wled_start_raving:
   sequence:
     - condition: template
       value_template: "{{ wled is defined }}"
+    - variables:
+        base: "{{ wled.split('.')[1] }}"
     - service: light.turn_on
       data:
         brightness: "{{ brightness }}"
-      target:
-        entity_id: "{{ wled }}"
-    - service: wled.effect
-      target:
-        entity_id: "{{ wled }}"
-      data:
         effect: Colortwinkles
-        intensity: 223
-        palette: Rainbow
-        reverse: false
-        speed: 250
+      target:
+        entity_id: "{{ wled }}"
+    - action: select.select_option
+      target:
+        entity_id: "select.{{ base }}_color_palette"
+      data:
+        option: Rainbow
+    - action: number.set_value
+      target:
+        entity_id: "number.{{ base }}_speed"
+      data:
+        value: 250
+    - action: number.set_value
+      target:
+        entity_id: "number.{{ base }}_intensity"
+      data:
+        value: 223
+    - action: switch.turn_off
+      target:
+        entity_id: "switch.{{ base }}_reverse"
 
 # Goofy one to trigger the wind mode in the guest room
 #guest_room_the_wind:

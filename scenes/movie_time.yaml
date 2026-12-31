@@ -1,3 +1,4 @@
+# Zigbee scene ID 22 for house_scenes on each bridge
 name: Movie Time
 entities:
   light.kitchen_cooktop_north:

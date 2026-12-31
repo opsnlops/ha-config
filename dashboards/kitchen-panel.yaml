@@ -38,11 +38,14 @@ views:
         alignment: center
       - type: entities
         entities:
-          - entity: scene.normal_evening
+          - entity: script.normal_evening_scene
             icon: mdi:palette
-          - entity: scene.cooking_time
-          - entity: scene.kitchen_cleanup
-          - entity: scene.low_key
+          - entity: script.cooking_time_scene
+            icon: mdi:palette
+          - entity: script.kitchen_cleanup_scene
+            icon: mdi:palette
+          - entity: script.low_key_scene
+            icon: mdi:palette
         state_color: true
         title: Lights
       - type: custom:mushroom-light-card

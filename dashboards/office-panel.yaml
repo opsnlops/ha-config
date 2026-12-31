@@ -38,8 +38,8 @@ views:
         padding_size: 30px
       - type: entities
         entities:
-          - entity: scene.work_at_home
-          - entity: scene.normal_evening
+          - entity: script.work_at_home_scene
+          - entity: script.normal_evening_scene
             icon: mdi:palette
         state_color: true
         title: Lights

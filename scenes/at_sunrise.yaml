@@ -1,3 +1,4 @@
+# Zigbee scene ID 14 for outside_lights on each bridge
 name: At Sunrise
 entities:
   light.back_patio_east:

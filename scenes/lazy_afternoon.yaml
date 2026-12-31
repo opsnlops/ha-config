@@ -1,3 +1,4 @@
+# Zigbee scene ID 13 for house_scenes on each bridge
 name: Lazy Afternoon
 entities:
   switch.hallway_bathroom_stars:
@@ -11,6 +12,12 @@ entities:
       - 0.455
       - 0.3857
   light.bedroom_right_nightstand_lamp:
+    brightness: 180
+    state: "on"
+    xy_color:
+      - 0.455
+      - 0.3857
+  light.bedroom_window_light:
     brightness: 180
     state: "on"
     xy_color:

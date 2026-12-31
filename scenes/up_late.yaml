@@ -1,3 +1,4 @@
+# Zigbee scene ID 25 for house_scenes on each bridge
 name: Up Late
 entities:
   switch.hallway_bathroom_stars:
