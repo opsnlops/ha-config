@@ -1,4 +1,5 @@
 # Zigbee scene ID 18 for house_scenes on each bridge
+# Fade seconds: 2
 name: Cooking Time
 entities:
   light.kitchen_counter_light_1:

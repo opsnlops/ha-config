@@ -1,4 +1,5 @@
 # Zigbee scene ID 25 for house_scenes on each bridge
+# Fade seconds: 2
 name: Up Late
 entities:
   switch.hallway_bathroom_stars:

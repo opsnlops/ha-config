@@ -16,9 +16,9 @@ class HouseScenes(unittest.TestCase):
         self.assertEqual(set(ids.values()), set(range(10, 27)))
         for slug, slot in ids.items():
             with self.subTest(slug=slug):
-                scene = yaml.safe_load(Path("scenes", slug + ".yaml").read_text())
+                scene, fade = house.read_scene(Path("scenes", slug + ".yaml"))
                 script = scripts[slug + "_scene"]
-                plan = house.preview(slug, slot, scene, script)
+                plan = house.preview(slug, slot, scene, script, fade=fade)
                 self.assertEqual(plan["proposed_script"], script)
                 outside = slug in {"at_sunrise", "at_sunset", "sleepy_time"}
                 name = "outside_lights" if outside else "house_scenes"
@@ -30,6 +30,11 @@ class HouseScenes(unittest.TestCase):
                     for bridge, device, ep in targets[key]
                 })
                 bridges = {topic.split("/")[0] for topic in writes}
+                for key, devices in targets.items():
+                    if key in scene["entities"]:
+                        for bridge, device, ep in devices:
+                            entry = writes[f"{bridge}/{device}/{ep}/set"]["scene_add"]
+                            self.assertEqual(entry["transition"], 0 if key.startswith("switch.") else fade)
                 if outside:
                     self.assertEqual(bridges, {"z2m-west"})
                 for entry in writes.values():
@@ -42,6 +47,7 @@ class HouseScenes(unittest.TestCase):
                 for call in script["sequence"][0]["parallel"]:
                     data = call["data"]
                     if call["action"] == "scene.apply":
+                        self.assertEqual(data["transition"], fade)
                         self.assertEqual(set(data["entities"]), expected)
                         expected.clear()
                     else:
@@ -52,6 +58,30 @@ class HouseScenes(unittest.TestCase):
                         self.assertIs(data["retain"], False)
                         self.assertEqual(json.loads(data["payload"]), {"scene_recall": slot})
                 self.assertFalse(expected or bridges)
+
+    def test_custom_fade_drives_both_branches(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "good_morning.yaml"
+            lines = Path("scenes/good_morning.yaml").read_text().splitlines()
+            for duration in (0, 7, 45):
+                lines[1] = f"# Fade seconds: {duration}"
+                path.write_text("\n".join(lines))
+                scene, fade = house.read_scene(path)
+                result = house.preview("good_morning", 12, scene, {}, fade=fade)
+                writes = result["proposed_device_entries"]
+                self.assertEqual(writes["z2m-west/Pink Lamp/11/set"]["scene_add"]["transition"], duration)
+                self.assertEqual(result["proposed_script"]["sequence"][0]["parallel"][-1]["data"]["transition"], duration)
+
+    def test_invalid_fade_is_not_silently_defaulted(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "test.yaml"
+            for value in ("", "-1", "0.5", "6554", "two", "2\n# Fade seconds: 3"):
+                path.write_text(f"# ID\n# Fade seconds: {value}\n")
+                with self.assertRaisesRegex(ValueError, "Fade seconds"):
+                    house.read_scene(path)
+            path.write_text("# ID\nname: missing\n")
+            with self.assertRaises(ValueError):
+                house.read_scene(path)
 
     def test_invalid_or_duplicate_id(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -20,7 +20,10 @@ The small timing differences between independent networks are expected.
 
 All 17 Detail View controls use `script.<slug>_scene`. The table lists
 the number of programmed endpoints on each bridge and entities left to HA.
-Dimmable targets fade over two seconds, except for the 20-second Low Key fade.
+Good Morning fades over 15 seconds and Low Key over 20 seconds. Other
+dimmable targets fade over two seconds. To change timing, edit the number
+on line two of the scene YAML, reprogram the affected lighting endpoints
+and update the matching HA script. Zigbee switches always use zero transition.
 
 | ID | Source | A | C | West | HA |
 | ---: | --- | ---: | ---: | ---: | ---: |
@@ -79,8 +82,40 @@ HomeKit presents each script as a momentary switch. Turning it on runs
 the script. The switch resets and an off command does not reverse the
 lighting. Its switch state cannot tell you which look is active. To leave a
 scene, run the next one. The full scripts can also operate fans and power
-switches. For a lights-only test, limit the HA branch to the intended lights
-and check which plugs the group recall will operate.
+switches. For a lights-only test, use live preview.
+
+## Live preview
+
+Save the YAML and ask “Preview Low Key in the family room.” After each
+edit, save and say “Preview again.” The agent runs [preview_lights.py](preview_lights.py)
+using the current file on disk. Ask for an instant preview to skip the fade
+while choosing colors. Say “Deploy Low Key” when ready.
+
+```sh
+python=esphome/venv/bin/python
+"$python" -B zigbee2mqtt/preview_lights.py low_key --room family_room --live
+"$python" -B zigbee2mqtt/preview_lights.py low_key --light "Yellow Lamp" --instant --live
+"$python" -B zigbee2mqtt/preview_lights.py good_morning --room bedroom --check
+```
+
+Choose one scope. Room names are `bedroom`, `family_room`, `kitchen`,
+`bunnys_bathroom`, `vanity`, `guest_room`, `office`, `workshop` and `outside`.
+Repeat `--light` for exact Zigbee2MQTT names or HA entity IDs. The entity
+`light.family_room_floor_lamp` selects both bulbs. Use `--all-lights` for all
+managed Zigbee lights in that scene. Omitted lights keep their current state.
+
+By default this prints the individual commands offline. `--check` also
+checks the live inventory. `--live` checks it first and sends non-retained
+MQTT commands through HA using the [inspector's connection](#scene-inspector).
+Power, brightness, color and fade use the compiler's translation. Lights
+can start a little apart and stay at the preview settings until changed.
+The publish count confirms HA accepted the requests. Check the room for
+actual appearance. A partial send can leave some lights unchanged.
+
+Preview skips plugs, HA-only lights, scripts, music and candle automations.
+It never programs or recalls scene slots. No HA reload or deployment report
+is needed. For synchronized playback and follow-up effects, deploy and
+activate the scene separately.
 
 ## Compile and review
 
@@ -96,9 +131,18 @@ jq '.plans.low_key_scene.proposed_device_entries["z2m-a/Bedroom Window Light/11/
 jq '.plans.low_key_scene.proposed_script' "$plan"
 ```
 
-1. Edit `scenes/<slug>.yaml`. Preserve the exact first line, for example
-   `# Zigbee scene ID 11 for house_scenes on each bridge`. The compiler checks
-   the range and duplicate IDs. To add a scene, also register the slug in
+1. Edit `scenes/<slug>.yaml`. Keep both header comments. For example,
+   [Good Morning](../scenes/good_morning.yaml) starts with
+
+   ```yaml
+   # Zigbee scene ID 12 for house_scenes on each bridge
+   # Fade seconds: 15
+   ```
+
+   Use whole seconds from 0 (instant) through 6553. The compiler rejects
+   missing or duplicate headers and invalid durations. HA ignores comments,
+   so changing a number takes effect after compilation and deployment.
+   To add a scene, also register the slug in
    `HOUSE_FILES` and create its `<slug>_scene` script. File order never assigns IDs.
 2. Check `INVENTORY` against the HA registry and each bridge's retained
    `bridge/devices` and `bridge/groups`. The snapshot maps an entity to
@@ -133,6 +177,88 @@ attributes instead of silently dropping them. The live recall is just
 `{"scene_recall":11}` on each `<bridge>/house_scenes/set` topic.
 Do not send a uniform scene definition to the whole group. That would
 overwrite the per-light differences.
+
+## Scene inspector
+
+Run [inspect_scenes.py](inspect_scenes.py) from the repo root after deployment.
+It checks storage without recalling scenes or changing lights. Use Python
+3.10+ with PyYAML, certifi and websockets 14+ for live checks. The existing
+ESPHome venv works. Use the shell's `HA_HOSTNAME` and `HA_TOKEN`. The HA
+account needs MQTT subscribe/publish access and script config access.
+
+Finish **every live scene deployment** with one full scan, after all device
+writes and HA reloads. The agent runs this step even for a single changed
+scene. Previewing or recalling a scene does not trigger a scan.
+
+```sh
+python=python3
+if [ -x esphome/venv/bin/python ]; then python=esphome/venv/bin/python; fi
+"$python" -B zigbee2mqtt/inspect_scenes.py --post-deploy
+```
+
+Bookmark `~/.local/state/ha-config/scene-reports/latest/index.html`.
+The inspector honors `XDG_STATE_HOME` if set. Each run saves a separate
+UTC timestamped directory with `index.html` and `readback.json` outside Git.
+The `latest` link advances only after both files are written, including
+when checks fail. Link the printed timestamped report in the deployment
+summary so it continues to reference that run. If generation fails, flag
+the missing report and avoid presenting an earlier scan as current.
+
+For troubleshooting, these commands leave the deployment archive alone.
+
+```sh
+reports=$(mktemp -d)
+
+# Targeted check. A numeric ID such as 12 also works.
+"$python" -B zigbee2mqtt/inspect_scenes.py --scene good_morning \
+  --html "$reports/morning.html" --json "$reports/morning.json"
+
+# List the bulb's own table, including local scenes and group zero.
+"$python" -B zigbee2mqtt/inspect_scenes.py --bridge z2m-west --device "Pink Lamp"
+
+# Inspect all managed endpoints, including switches and outdoor lights.
+"$python" -B zigbee2mqtt/inspect_scenes.py --all \
+  --html "$reports/house.html" --json "$reports/house.json"
+
+# Compare a saved snapshot with the current checkout offline.
+"$python" -B zigbee2mqtt/inspect_scenes.py --from-json "$reports/house.json" \
+  --html "$reports/review.html"
+```
+
+Open the HTML file locally. Filter by bridge, light, scene or result and
+select a device name for stored and expected values. The JSON includes
+scene membership and raw view responses. Keep these files private because
+they contain device identifiers and HA configuration. A saved report shows
+the time of capture. Run a fresh check for each deployment.
+
+* **Exit 0** means the selected checks passed. Any other exit means a
+  difference or incomplete inspection. Review the reported scope. Adding
+  `--bridge` limits device checks to that bridge. Use `--endpoint` to narrow
+  a device query. Device mode skips the HA script comparison.
+* **Scene and full checks** compare the compiler's first parallel action
+  against both `scripts.yaml` and the active HA script. They check group
+  membership on the bridge and device, power, level, color and duration.
+  An omitted endpoint must have no entry for that group and slot. An
+  intentional off entry still counts as a programmed scene. The inspector
+  never deletes a stale entry. Follow-up effects and physical playback
+  need separate checks.
+* **Converted** identifies a known color conversion. XY coordinates within
+  0.002 per axis and temperatures within two mired count as matches.
+  Larger XY differences require a match within 0.0001 of the nearest
+  point on a supported model's Hue gamut boundary. White temperatures
+  stored only as XY must fall within 0.002 of the estimated white point.
+  See [the conversion checks](scene_color.py). Power, level and transition
+  must still match. **Unmanaged** entries such as room double-taps appear
+  for inspection without a house YAML comparison.
+* **Live transport** installs a uniquely named, temporary
+  [reader](scene-reader.mjs) on each selected bridge. The reader queries
+  group membership, scene membership and individual views. It has no
+  command listener. The [transport](scene_transport.py) removes its own
+  extension in a cleanup step and retries cleanup on a fresh connection.
+  External JavaScript support must already be enabled. If interrupted,
+  check the bridge's Extensions list for the exact `scene-inspector-*.mjs`
+  filename printed by that run. Preserve permanent switch handlers.
+  Full scans can take several minutes. Avoid concurrent provisioning or OTA.
 
 ## Provision and verify
 
@@ -185,7 +311,11 @@ entries from backup or explicitly report the mixed state and affected devices.
    before editing. Run HA's configuration check, reload scripts while idle,
    then read back the active sequences. Reload HA scenes separately when
    changing the original YAML scenes. Neither reload programs Zigbee devices.
-6. **Test.** On an authorized recall, sample one light on each network during
+6. **Verify the deployment.** Run the [scene inspector](#scene-inspector)
+   with `--post-deploy` once for the batch. Link the generated report and
+   investigate any nonzero exit. Separate unrelated drift from changes in
+   the deployed slots before deciding whether to roll back.
+7. **Test.** On an authorized recall, sample one light on each network during
    the fade and read devices again after it ends. Check power, brightness,
    color and fade timing. Verify the HA-only branch separately, especially
    Z-Wave dimmers. Check the actual room for a staggered start.

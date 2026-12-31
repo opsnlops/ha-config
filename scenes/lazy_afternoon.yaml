@@ -1,4 +1,5 @@
 # Zigbee scene ID 13 for house_scenes on each bridge
+# Fade seconds: 2
 name: Lazy Afternoon
 entities:
   switch.hallway_bathroom_stars:

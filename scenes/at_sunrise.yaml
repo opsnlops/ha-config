@@ -1,4 +1,5 @@
 # Zigbee scene ID 14 for outside_lights on each bridge
+# Fade seconds: 2
 name: At Sunrise
 entities:
   light.back_patio_east:

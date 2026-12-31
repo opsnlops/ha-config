@@ -1,4 +1,5 @@
 # Zigbee scene ID 24 for outside_lights on each bridge
+# Fade seconds: 2
 # Once it gets late enough at night, make the outside lights really dim. It's
 # more polite to the neighbors and keeps the bright lights out of my window.
 

@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Scene inspector</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5f7;color:#1d3042;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:linear-gradient(115deg,#102836,#203c52);color:white;padding:32px 0 46px}
+main,.wrap{width:min(1330px,94%);margin:auto}
+.top,.title,.tools,.tabs,.stats,.line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top,.title,.line{justify-content:space-between}
+.top{color:#b4cfde;font-size:13px}
+.brand{display:flex;align-items:center;gap:9px;letter-spacing:.14em;font-weight:650;font-size:11px}
+h1{font-size:clamp(28px,4vw,42px);margin:12px 0 2px;letter-spacing:-.04em;line-height:1.3}
+h2{font-size:19px;letter-spacing:-.02em;margin:0}
+#scope{color:#c6dae4}
+.stats{margin:-26px auto 25px;align-items:stretch}
+.stat,.panel,details{background:white;border:1px solid #dce3e8;border-radius:13px;box-shadow:0 3px 12px #142d4005}
+.stat{flex:1 1 140px;padding:14px 20px;color:#546577;font-size:13px}
+.stat b{color:#203948;display:block;font-size:26px;font-variant-numeric:tabular-nums}
+#alerts{background:#fff4ed;border:1px solid #ffd3bb;color:#873511;padding:14px 20px;border-radius:10px;margin-bottom:16px}
+.panel{overflow:hidden}
+.controls{padding:19px 20px 14px}
+.tools{margin:16px 0}
+button,select,input{background:white;border:1px solid #cad7df;font:inherit;border-radius:8px;color:inherit;padding:8px 12px;max-width:100%}
+button,select,summary{cursor:pointer}
+button:hover,tr:hover td{background:#f2f8f9}
+input,select{flex:1 1 150px;min-width:0}
+input{flex:1.3 1 185px}
+.tabs{gap:5px}
+.tabs button{font-size:13px;border-color:transparent;padding:5px 10px}
+.tabs [aria-pressed=true]{background:#173e50;color:white}
+.scroll{overflow:auto;max-height:64vh}
+table{border-collapse:separate;border-spacing:0;width:100%;text-align:left;font-variant-numeric:tabular-nums}
+th{position:sticky;top:0;background:#edf2f5;color:#4f6375;z-index:1;font-size:11px;text-transform:uppercase;letter-spacing:.065em}
+td,th{padding:11px 15px;border-bottom:1px solid #e5ecef;white-space:nowrap}
+td:first-child,th:first-child{padding-left:20px}
+small,.sub,footer{color:#607486;font-size:12px}
+small{display:block}
+.tag{display:inline-block;padding:4px 10px;font-weight:650;border-radius:6px;font-size:12px;color:#982e18;background:#ffebe2}
+.match{background:#dcf5eb;color:#106548}
+.converted{background:#fcf1ce;color:#74500e}
+.unmanaged{background:#ebeff7;color:#455c82}
+#result{font-size:14px}
+.swatch{display:inline-block;height:22px;width:22px;vertical-align:middle;border-radius:50%;box-shadow:inset 0 0 0 1px #0002;margin-right:9px}
+td button{font-weight:600;border:0;padding:0;color:#135b77;text-align:left}
+meter{display:block;width:70px;height:8px;accent-color:#178172}
+details{padding:12px 20px;margin-top:12px}
+summary{font-weight:600}
+pre{font:13px/1.5 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+dialog{color:inherit;width:min(650px,95%);border:0;border-radius:14px;padding:26px;box-shadow:0 10px 60px #001c3544}
+dialog::backdrop{background:#10273688}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid section{background:#f1f5f8;padding:12px;border-radius:8px;min-width:0}
+footer{margin:15px 0 35px}
+@media(max-width:640px){.grid{grid-template-columns:1fr}.stats{gap:7px}.stat{padding:10px 14px}.stat b{font-size:21px}.controls{padding:14px}.tools{gap:7px}}
+</style>
+<header><div class="wrap">
+<div class="top"><span class="brand"><svg width="26" height="26" viewBox="0 0 32 32" fill="none" stroke="#76e6ce" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 23c0-6-6-6-6-13a10 10 0 0 1 20 0c0 7-6 7-6 13zM13 27h6m-4 3h2M16 23V13m-4-3 4 4 4-4"/></svg>ZIGBEE2MQTT</span><span id="time"></span></div>
+<div class="title"><h1>Scene inspector</h1><span class="tag" id="result"></span></div>
+<div id="scope"></div>
+</div></header>
+<main>
+<div class="stats" id="stats"></div>
+<section id="alerts" hidden></section>
+<section class="panel">
+<div class="controls">
+<div class="line"><h2>Stored scenes</h2><span class="sub" id="count" aria-live="polite"></span></div>
+<div class="tools">
+<input type="search" id="query" aria-label="Search devices and scenes" placeholder="Search lights or scenes">
+<select id="network" aria-label="Bridge"><option value="">All bridges</option></select>
+<select id="device" aria-label="Device"><option value="">All devices</option></select>
+<select id="scene" aria-label="Scene"><option value="">All scenes</option></select>
+<button id="reset">Reset</button>
+</div>
+<div class="line"><div class="tabs" id="tabs"></div><span class="sub">Select a light to compare values</span></div>
+</div>
+<div class="scroll"><table>
+<thead><tr><th>Device</th><th>Scene</th><th>Power</th><th>Level</th><th>Color</th><th>Fade</th><th>Free slots</th><th>Verification</th></tr></thead>
+<tbody id="rows"></tbody>
+</table></div></section>
+<details><summary>Device capacity and group membership</summary><div id="capacity"></div></details>
+<details id="scriptBox"><summary>Home Assistant scripts</summary><div id="scripts"></div></details>
+<footer>Read-only snapshot · Levels use Zigbee’s 1–254 scale. Color swatches approximate the stored XY chromaticity at full intensity. Local scenes have no house YAML target. Free slots are shared across groups on an endpoint.</footer>
+</main>
+<dialog id="info"><div class="line"><h2 id="heading"></h2><button id="close">Close</button></div>
+<p id="context"></p><p id="explain"></p><div class="grid">
+<section><strong>Device readback</strong><pre id="actual"></pre></section>
+<section><strong>Compiler target</strong><pre id="desired"></pre></section>
+</div></dialog>
+<script type="application/json" id="data">__SNAPSHOT__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const data=JSON.parse($('data').textContent), {comparison:c,scope:s}=data;
+function el(parent,tag,text,cls=''){
+  const node=document.createElement(tag);
+  if(text!=null) node.textContent=text;
+  node.className=cls;
+  parent.appendChild(node);
+  return node;
+}
+const labels={match:'Match',converted:'Converted',unmanaged:'Unmanaged',missing:'Missing',stale:'Stale',mismatch:'Mismatch',unreadable:'Unreadable'};
+const failed=r=>!['match','converted','unmanaged'].includes(r.status);
+const problems=c.rows.filter(failed).length+c.issues.length;
+$('result').textContent=c.ok?((c.counts.match||c.counts.converted)?'Checks passed':'Inspected'):'Needs attention';
+if(c.ok) $('result').classList.add('match');
+$('time').textContent='Snapshot · '+new Date(data.captured).toLocaleString();
+$('scope').textContent=[s.device||s.scene?.replaceAll('_',' ')||'House and local scenes',...s.bridges].join('  /  ');
+for(const [label,n] of [['Endpoints',data.endpoints.length],['Matched',c.counts.match||0],['Color conversions',c.counts.converted||0],['Verified omissions',c.omitted],['Unmanaged entries',c.counts.unmanaged||0],['Issues',problems]]){
+  const box=el($('stats'),'div',null,'stat');
+  el(box,'b',n);el(box,'span',label);
+}
+if(c.issues.length){
+  $('alerts').hidden=false;
+  for(const e of c.issues) el($('alerts'),'div',e);
+}
+for(const e of data.endpoints){
+  const free=e.tables.map(t=>t.capacity).filter(v=>v!=null);
+  el($('capacity'),'p',e.name+' · '+e.bridge+' / '+e.endpoint+' · '+(free.length?Math.min(...free):'Unknown')+' free');
+  el($('capacity'),'small',e.tables.map(t=>'Group '+t.groupid+' — '+t.scenecount+' stored').join('   /   ')||'Unavailable');
+}
+$('scriptBox').hidden=!Object.keys(c.scripts).length;
+for(const [key,v] of Object.entries(c.scripts)) el($('scripts'),'p',key+' — '+(v.join(', ')||'First action matches compiler in HA and scripts.yaml'));
+function swatch({x,y}){
+  if(!y)return 'transparent';
+  const X=x/y,Z=(1-x-y)/y;
+  const channels=[3.2406*X-1.5372-.4986*Z,-.9689*X+1.8758+.0415*Z,.0557*X-.204+1.057*Z];
+  const peak=Math.max(...channels,.001);
+  return 'rgb('+channels.map(n=>{
+    const v=Math.max(0,n/peak);
+    return Math.round(255*(v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055));
+  }).join(',')+')';
+}
+function detail(r){
+  $('heading').textContent=r.device+' · '+r.name;
+  $('context').textContent=r.bridge+' · '+r.ieee+' / '+r.endpoint+' · Group '+r.group+' · Scene '+r.slot;
+  $('explain').textContent=r.problems.join(' · ')||r.note||labels[r.status];
+  $('actual').textContent=JSON.stringify(r.actual,null,2);
+  $('desired').textContent=r.expected?JSON.stringify(r.expected,null,2):r.status==='unmanaged'?'Outside the house compiler':'No entry expected';
+  $('info').showModal();
+}
+$('close').onclick=()=>$('info').close();
+const key=r=>r.bridge+'/'+r.device+'/'+r.endpoint;
+const scene=r=>r.group+'/'+r.slot+'/'+r.name;
+function options(id,pairs){
+  for(const [value,name] of new Map(pairs.sort((a,b)=>a[1].localeCompare(b[1],undefined,{numeric:true})))) el($(id),'option',name).value=value;
+}
+options('network',s.bridges.map(b=>[b,b]));
+options('device',c.rows.map(r=>[key(r),r.device+' · '+r.bridge+' / '+r.endpoint]));
+options('scene',c.rows.map(r=>[scene(r),r.name+' · '+r.group+'/'+r.slot]));
+let tab='All';
+const tabs={All:()=>true,'Needs attention':failed,Matched:r=>r.status==='match',Converted:r=>r.status==='converted',Unmanaged:r=>r.status==='unmanaged'};
+for(const name in tabs)el($('tabs'),'button',name).onclick=()=>{tab=name;draw()};
+function draw(){
+  for(const b of $('tabs').children)b.setAttribute('aria-pressed',String(b.textContent===tab));
+  const q=$('query').value.toLowerCase().trim();
+  const rows=c.rows.filter(r=>tabs[tab](r)&&
+    (!$('network').value||r.bridge===$('network').value)&&
+    (!$('device').value||key(r)===$('device').value)&&
+    (!$('scene').value||scene(r)===$('scene').value)&&
+    [r.device,r.name,r.ieee,r.group_name,r.bridge,r.status,r.group+'/'+r.slot].join(' ').toLowerCase().includes(q));
+  $('count').textContent=rows.length+' of '+c.rows.length+' entries';
+  const body=$('rows');body.replaceChildren();
+  if(!rows.length)el(el(body,'tr'),'td','No entries for this selection. Check any read errors above.').colSpan=8;
+  for(const r of rows){
+    const a=r.actual,tr=el(body,'tr'),cell=text=>el(tr,'td',text);
+    const d=cell();el(d,'button',r.device).onclick=()=>detail(r);el(d,'small',r.bridge+' · EP '+r.endpoint);
+    el(cell(r.name),'small','Group '+r.group+' · Scene '+r.slot);
+    cell(a.state||'—');
+    const level=cell(a.brightness??'—');
+    if(a.brightness!=null){const m=el(level,'meter');m.max=254;m.value=a.brightness}
+    const color=cell();
+    if(a.color)el(color,'span',null,'swatch').style.backgroundColor=swatch(a.color);
+    color.append(a.color?a.color.x.toFixed(4)+', '+a.color.y.toFixed(4):a.color_temp?'':'—');
+    if(a.color_temp&&(!a.color||r.expected?.color_temp))el(color,'small',a.color_temp+' mired');
+    cell(a.transition==null?'—':a.transition+' s');cell(r.capacity??'—');
+    el(cell(),'span',labels[r.status], 'tag '+r.status);
+  }
+}
+for(const id of ['query','network','device','scene'])$(id).oninput=draw;
+$('reset').onclick=()=>{for(const id of ['query','network','device','scene'])$(id).value='';tab='All';draw()};
+c.rows.sort((a,b)=>Number(failed(b))-Number(failed(a))||a.device.localeCompare(b.device)||a.group-b.group||a.slot-b.slot);
+draw();
+</script></html>

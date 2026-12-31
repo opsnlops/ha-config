@@ -106,7 +106,7 @@ good_morning_scene:
             retain: false
         - action: scene.apply
           data:
-            transition: 2
+            transition: 15
             entities:
               light.bedroom_fan_blue_led: {state: "on"}
               light.family_room_fairy_lights: {state: "off"}

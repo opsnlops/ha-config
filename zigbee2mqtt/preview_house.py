@@ -16,6 +16,17 @@ HOUSE_FILES = (
 OUTSIDE = {"at_sunrise", "at_sunset", "sleepy_time"}
 
 
+def read_scene(path):
+    """The fade is metadata for the compiler. HA ignores YAML comments."""
+    source = path.read_text()
+    lines = source.splitlines()
+    markers = [line for line in lines if line.strip().lower().startswith("# fade seconds")]
+    match = re.fullmatch(r"# Fade seconds: ([0-9]{1,4})", lines[1].strip() if len(lines) > 1 else "")
+    if len(markers) != 1 or not match or int(match[1]) > 6553:
+        raise ValueError(f"{path} needs exactly one '# Fade seconds: N' on line 2 (0–6553 whole seconds)")
+    return yaml.safe_load(source), int(match[1])
+
+
 def scene_ids(folder=Path("scenes")):
     """Read stable IDs from YAML comments. Never infer an ID from file order."""
     ids = {}
@@ -167,7 +178,7 @@ def translate(key, values):
         out["color_temp"] = values["color_temp"]
     return out
 
-def preview(slug, slot, scene, script):
+def preview(slug, slot, scene, script, *, fade):
     outside = slug in OUTSIDE
     group_id, group_name = (2, "outside_lights") if outside else (GROUP_ID, GROUP_NAME)
     rest = dict(scene["entities"])
@@ -176,7 +187,6 @@ def preview(slug, slot, scene, script):
     original, *extras = script.get("sequence", [{"entity_id": "scene." + slug}])
     if "parallel" not in original and original.get("entity_id") != "scene." + slug:
         raise ValueError("Review changed script " + slug)
-    fade = 20 if slug == "low_key" else 2
     writes = {}
     leave_unchanged = []
     counts = {}
@@ -202,13 +212,18 @@ def preview(slug, slot, scene, script):
             "must_have_no_entry_for_this_slot":leave_unchanged,
             "proposed_device_entries":writes, "proposed_script":proposed}
 
-if __name__ == "__main__":
-    scripts = yaml.safe_load(Path("scripts.yaml").read_text())
-    plans = {}
-    for slug, slot in scene_ids().items():
-        scene = yaml.safe_load(Path("scenes", slug + ".yaml").read_text())
+def compile_scenes(root=Path(".")):
+    """Use one source of timing and target data for previews and live comparisons."""
+    scripts = yaml.safe_load((root / "scripts.yaml").read_text())
+    for slug, slot in scene_ids(root / "scenes").items():
+        scene, fade = read_scene(root / "scenes" / (slug + ".yaml"))
         key = slug + "_scene"
-        plans[key] = preview(slug, slot, scene, scripts.get(key, {"alias": scene["name"]}))
+        script = scripts.get(key, {"alias": scene["name"]})
+        yield slug, slot, scene["name"], script, preview(slug, slot, scene, script, fade=fade)
+
+
+if __name__ == "__main__":
+    plans = {slug + "_scene": plan for slug, _, _, _, plan in compile_scenes()}
     groups = {}
     for devices in members().values():
         for bridge,name,ep in devices:

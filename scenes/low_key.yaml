@@ -1,4 +1,5 @@
 # Zigbee scene ID 11 for house_scenes on each bridge
+# Fade seconds: 20
 name: Low Key
 entities:
   light.kitchen_cooktop_north:

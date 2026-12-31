@@ -1,4 +1,5 @@
 # Zigbee scene ID 20 for house_scenes on each bridge
+# Fade seconds: 2
 name: Kitchen Cleanup
 entities:
   light.kitchen_cooktop_north:

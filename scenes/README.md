@@ -11,8 +11,20 @@ I largely don't touch these by paw, they're mostly generated for a specific visu
 See the [scene compiler guide](../zigbee2mqtt/README.md) for the full
 workflow, including verification, dashboard controls and rollback.
 
-The first-line `# Zigbee scene ID` comment assigns a stable ID to each
-Detail View scene and names its target group. Keep that line when regenerating a scene.
+To change the fade, edit the number on **line two** of the scene YAML.
+For example, [Good Morning](good_morning.yaml) starts with
+
+```yaml
+# Zigbee scene ID 12 for house_scenes on each bridge
+# Fade seconds: 15
+```
+
+Use whole seconds, or 0 for instant. Ask an agent to recompile, deploy
+and verify the scene after editing. This duration controls the dimmable
+Zigbee entries and the HA transition request. Separate effects keep their
+own timing. Preserve both lines when regenerating a scene.
+
+The first line assigns a stable ID to each Detail View scene and names its target group.
 Use the same ID when updating each participating light on each bridge.
 Reserve IDs 1–9 for local scenes such as Bedroom Full and Bedroom Night.
 IDs 10–26 are assigned. Before expanding the range, check existing entries,
@@ -20,8 +32,9 @@ device capacity and the compiler's header validation. A comment alone
 doesn't install a scene on the lights.
 
 Indoor scenes use group 40 on the participating bridges. At Sunrise, At Sunset
-and Sleepy Time use group 2 on West. Low Key fades over 20 seconds. The other
-native scenes use two seconds. Use `script.<slug>_scene` for synchronized
+and Sleepy Time use group 2 on West. Good Morning fades over 15 seconds
+and Low Key over 20 seconds. The other native scenes use two seconds.
+Use `script.<slug>_scene` for synchronized
 playback. Direct `scene.*` calls still use HA's per-device path.
 
 The Low Key lantern automation in HA listens for the script and for a
@@ -29,6 +42,12 @@ scene 11 recall on z2m-a. It starts the orange candle effect separately
 because a native scene only captured a still frame on the test bulb.
 
 ### Updating a scene
+
+To try a look before deploying, save your YAML and ask “Preview Low Key in
+the family room.” Save each edit and say “Preview again.” For quicker
+feedback, ask for an instant preview. [Live preview](../zigbee2mqtt/README.md#live-preview)
+changes the selected Zigbee lights until the next lighting command. When
+ready, ask the agent to deploy the scene.
 
 1. Edit the source YAML here. From the repo root, run
    `python3 zigbee2mqtt/preview_house.py > /tmp/house-preview.json` with
@@ -44,6 +63,9 @@ because a native scene only captured a still frame on the test bulb.
 4. Compare `proposed_script` with `scripts.yaml`. Update the HA portion for
    any changed non-native targets, validate the configuration, then reload
    scripts when idle. Keep Normal Evening's two follow-up effects.
+5. Finish each deployment with `python3 zigbee2mqtt/inspect_scenes.py --post-deploy`.
+   Review the [whole-house report](../zigbee2mqtt/README.md#scene-inspector)
+   and include its HTML link in the deployment summary.
 
 ## Scene automations in Home Assistant
 
@@ -61,7 +83,7 @@ A reload must never start music.
 | `family_clock_scene_controls`, `family_clock_display_recovery` | Low Key dims Clocky, Movie Time hides it, Normal Evening, Good Morning and Lazy Afternoon brighten it. Restore the display after eight hours off. |
 | `house_movie_time_announcement` | Wait five seconds before the family room announcement. |
 | `house_wled_scene_candles` | Low Key and Bedtime select each WLED's named candle preset. Normal Evening, Good Morning, Lazy Afternoon, Movie Time, Away from Home and Goodnight fade them off over ten seconds. |
-| `bathroom_vanity_low_key` | After 15 seconds, start candle mode with the bedroom lanterns’ orange XY `[0.64, 0.345]`. Wait up to five seconds for all six bulbs to report the effect and color, then set brightness 50 separately. The bulbs reported 49. Sending brightness with the effect left them at 68. |
+| `bathroom_vanity_low_key` | After 15 seconds, start candle mode with the bedroom lanterns’ orange XY `[0.64, 0.345]`. Wait up to five seconds for all six bulbs to report the effect and color, then set brightness 25 separately. Sending brightness with the effect can reset it to 68. |
 | `outside_scene_schedule` | Run At Sunset 20 minutes before sunset, Sleepy Time at 22:30 and At Sunrise 20 minutes after sunrise. Keep the original phone notifications. |
 | `outside_scene_fireplace` | At Sunset starts the maple effect after 15 seconds. Sleepy Time starts four effects after five seconds, then restores both patios to 38, the front door to 43 and maple to 100. Keep those levels aligned with the YAML. |
 | `outside_motion_scene_boost` | Control the seven lights in `scene.carport_motion` during the dim period. See below. |
